@@ -4324,7 +4324,8 @@ UINT win_set_flags( HWND hwnd, UINT set_mask, UINT clear_mask )
 /*******************************************************************
  *         can_activate_window
  *
- * Check if we can activate the specified window.
+ * Check if this window can become active when the foreground window is
+ * hidden, minimized or destroyed.
  */
 static BOOL can_activate_window( HWND hwnd )
 {
@@ -4335,7 +4336,8 @@ static BOOL can_activate_window( HWND hwnd )
     if (!(style & WS_VISIBLE)) return FALSE;
     if ((style & (WS_POPUP|WS_CHILD)) == WS_CHILD) return FALSE;
     if (style & WS_MINIMIZE) return FALSE;
-    return !(style & WS_DISABLED);
+    if (style & WS_DISABLED) return FALSE;
+    return !(get_window_long( hwnd, GWL_EXSTYLE ) & WS_EX_NOACTIVATE);
 }
 
 /*******************************************************************
